@@ -12,6 +12,7 @@ constexpr uint64_t PLAYER_PED_ID = 0x6471F11FF69D8A77ull;                 // [0]
 constexpr uint64_t GET_PLAYER_INDEX = 0x26A8372BB81C7A4Full;              // [0] -> int
 constexpr uint64_t IS_PLAYER_PLAYING = 0x93551A734004CA67ull;             // [1] -> BOOL
 constexpr uint64_t IS_CUTSCENE_PLAYING = 0x5729033625EDA6F2ull;           // [0] -> BOOL
+constexpr uint64_t IS_ANY_CONVERSATION_ONGOING = 0xF9B42C6F01A39E88ull;    // [1] BOOL this script's only -> BOOL
 constexpr uint64_t IS_PLAYER_SWITCH_IN_PROGRESS = 0xAD6886E212DF34E0ull;  // [0] -> BOOL
 constexpr uint64_t GET_VEHICLE_PED_IS_USING = 0xE5D157829F6B52FEull;      // [3] ped, BOOL -> Vehicle, from opening the door
 constexpr uint64_t IS_PED_SITTING_IN_ANY_VEHICLE = 0x124601077D955A79ull; // [2] ped -> BOOL
@@ -41,9 +42,10 @@ constexpr Fn kRoute = {0x1977810, {0x41, 0x57, 0x41, 0x56, 0x41, 0x54, 0x56, 0x5
 constexpr Fn kBroadcast = {0x246FB50, {0x41, 0x57, 0x41, 0x56, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC}}; // (route*, Retune*)
 constexpr Fn kEmitter = {0x183B4C0, {0x48, 0x85, 0xC9, 0x74, 0x3F, 0x0F, 0xB6, 0x41, 0x30, 0x49, 0x89, 0xC8}};   // (entity) -> emitter
 constexpr Fn kSend = {0x173BD90, {0x48, 0x83, 0xEC, 0x38, 0x4C, 0x8B, 0x4A, 0x10, 0x48, 0x8D, 0x44, 0x24}};      // (emitter, Retune*, bool)
-constexpr Fn kAll[] = {kWearing, kFlags, kRoute, kBroadcast, kEmitter, kSend};
+constexpr Fn kMission = {0x3E95DE0, {0x38, 0x0D, 0x52, 0xB0, 0xFA, 0x05, 0x74, 0x06, 0x88, 0x0D, 0x4A, 0xB0}};   // (bool): sets kOnMission
+constexpr Fn kAll[] = {kWearing, kFlags, kRoute, kBroadcast, kEmitter, kSend, kMission};
 
-constexpr uintptr_t kPlayerPed = 0xAB56E38, kPlayerVehicle = 0xAB760C8, kManager = 0xAB5CDF8;
+constexpr uintptr_t kPlayerPed = 0xAB56E38, kPlayerVehicle = 0xAB760C8, kManager = 0xAB5CDF8, kOnMission = 0x9E40E38;
 constexpr uintptr_t kStations = 0x40, kStationCount = 0x840;                       // of the manager
 constexpr uintptr_t kEmitterStation = 0x1C0, kEmitterOn = 0x3D7;                   // of an emitter
 constexpr uintptr_t kStationSettings = 0x360, kSettingsHash = 0x08;
@@ -308,6 +310,8 @@ void Radio::headphones(double now, bool shown, bool inVehicle, bool seated) {
         say("Seamless Radio: out of a vehicle without headphones: putting them on");
     }
     if (!lost_ || !(set.putBack || asked_) || !h_.putOn || inside_ || !shown || inVehicle || now < tryAt_) return;
+    const uint64_t anyone = 0;
+    if (!asked_ && flag(IS_ANY_CONVERSATION_ONGOING, &anyone, 1)) return;  // not over what they say
     if (tries_ == 3) {
         say("Seamless Radio: the headphones won't go back on: left off");
         lost_ = asked_ = meant_ = false;  // for now: what is remembered stays
@@ -365,6 +369,19 @@ void Radio::tick(double now, bool ready) {
     if (!ped[0] || !flag(IS_PLAYER_PLAYING, &player, 1) || flag(IS_CUTSCENE_PLAYING) ||
         flag(IS_PLAYER_SWITCH_IN_PROGRESS))
         return forget();  // the story has the radio
+
+    uint8_t mission = 0;
+    h_.read(h_.titleBase + kOnMission, &mission, 1);
+    if (const bool story = mission && !set.missions; story != story_) {
+        story_ = story;
+        say("Seamless Radio: %s", story ? "on a mission: the game has the radio and the headphones" : "the mission is over");
+    }
+    if (story_) {
+        forget();
+        ride_ = stopped_ = {}, passenger_ = cut_ = rode_ = false;
+        if (h_.byPlayer && h_.byPlayer()) worn_ = lost_ = false, keep(pair_, false);  // they stay off afterwards too
+        return;
+    }
 
     const uint64_t u[3] = {ped[0], ped[1], 0};
     h_.call(GET_VEHICLE_PED_IS_USING, u, 3, car, 2);

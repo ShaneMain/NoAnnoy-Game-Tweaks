@@ -24,6 +24,7 @@ enum { EARS, CAR };
 constexpr uint64_t kPair = 0x44E21C90ABCD1234ull;
 struct { uint64_t pair; bool on; int writes; } kept;
 struct World {
+    bool talking = false;
     bool playing = true, cutscene = false, wearing = true, usingCar = false, seated = false, carRadio = true;
     bool inside = false, untagged = false, refuses = false;
     int sets = 0, puts = 0;
@@ -44,6 +45,7 @@ bool call(uint64_t id, const uint64_t* a, size_t n, uint64_t* r, size_t) {
         case 0x6471F11FF69D8A77ull: v[0] = 7; break;
         case 0x26A8372BB81C7A4Full: case 0xAD6886E212DF34E0ull: break;
         case 0x93551A734004CA67ull: v[0] = w.playing; break;
+        case 0xF9B42C6F01A39E88ull: assert(n == 1 && a[0] == 0); v[0] = w.talking; break;
         case 0x5729033625EDA6F2ull: v[0] = w.cutscene; break;
         case 0xE5D157829F6B52FEull: assert(n == 3 && a[0] == 7); v[0] = w.usingCar ? 9 : 0; v[1] = 0x1FFFF; break;
         case 0x124601077D955A79ull: assert(n == 2); v[0] = w.seated; break;
@@ -126,6 +128,7 @@ void setup() {
     head(0x246FB50, {0x41, 0x57, 0x41, 0x56, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC});
     head(0x183B4C0, {0x48, 0x85, 0xC9, 0x74, 0x3F, 0x0F, 0xB6, 0x41, 0x30, 0x49, 0x89, 0xC8});
     head(0x173BD90, {0x48, 0x83, 0xEC, 0x38, 0x4C, 0x8B, 0x4A, 0x10, 0x48, 0x8D, 0x44, 0x24});
+    head(0x3E95DE0, {0x38, 0x0D, 0x52, 0xB0, 0xFA, 0x05, 0x74, 0x06, 0x88, 0x0D, 0x4A, 0xB0});
     at<uint32_t>(car, 0x9C) = 0x40007;
     at<uint64_t>(img, 0xAB56E38) = addr(ped);
     at<uint64_t>(img, 0xAB760C8) = addr(car);  // the last car used, also on foot
@@ -137,7 +140,7 @@ void setup() {
         at<uint32_t>(settings[i], 8) = kHash[i];
     }
 }
-void reset() { w = {}; kept = {}; tune(EARS, 0); on(EARS) = 1; tune(CAR, 1); on(CAR) = 0; }
+void reset() { img[0x9E40E38] = 0; w = {}; kept = {}; tune(EARS, 0); on(EARS) = 1; tune(CAR, 1); on(CAR) = 0; }
 
 // The title's part: the earbuds come out at the door and go back in once outside.
 void getIn(Radio& r) {
@@ -452,6 +455,39 @@ int main() {
         r.set.keepEars = true;
         run(r, 1); getIn(r); run(r, 1);
         assert(w.offs == 1 && !on(CAR) && on(EARS) && tuned(EARS) == 0);
+    }
+    for (bool also : {false, true}) {  // a mission takes the headphones off in a building: no music over the dialogue
+        reset();
+        uint8_t& mission = img[0x9E40E38];
+        Radio r(host());
+        r.set.missions = also;
+        run(r, 40); assert(r.held());
+        mission = 1; run(r, 1); assert(r.held() == also && r.story() == !also && on(EARS));  // what plays is the game's business
+        w.inside = true; run(r, 1); w.wearing = false, w.script = true, on(EARS) = 0; run(r, 2); w.script = false;
+        w.inside = false; run(r, 20);
+        assert(w.puts == also && on(EARS) == also);
+        mission = 0; run(r, 20);
+        assert(w.puts == 1 && w.wearing && on(EARS) == also && !r.story());  // back on afterwards, in silence
+    }
+    {   // on a mission the car's station isn't carried out of the car
+        reset();
+        Radio r(host());
+        run(r, 1); getIn(r); run(r, 3); assert(on(CAR));
+        img[0x9E40E38] = 1; getOut(r); run(r, 5);
+        assert(!on(EARS) && w.tunes[EARS] == 0);
+        img[0x9E40E38] = 0; run(r, 5); assert(!on(EARS));
+    }
+    {   // taken off by the player on a mission: they stay off
+        reset();
+        Radio r(host());
+        run(r, 40); img[0x9E40E38] = 1; run(r, 5); w.wearing = false, w.player = true, on(EARS) = 0; run(r, 2); w.player = false; run(r, 60);
+        img[0x9E40E38] = 0; run(r, 30); assert(!w.puts && !kept.on);
+    }
+    {   // off a mission, but someone is talking: after that
+        reset();
+        Radio r(host());
+        run(r, 40); w.inside = true; run(r, 1); w.wearing = false, on(EARS) = 0; run(r, 1); w.inside = false, w.talking = true; run(r, 20); assert(!w.puts && !on(EARS));
+        w.talking = false; run(r, 5); assert(w.puts == 1 && on(EARS));
     }
     {   // unknown build, changed code, failing calls
         reset();

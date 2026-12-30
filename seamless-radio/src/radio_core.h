@@ -42,6 +42,7 @@ struct Settings {
     bool onExit = true;     // getting out of a vehicle without headphones puts the last pair on, whoever took them off
     bool toCar = true, toEars = true;
     bool stayOn = true;     // headphones stay on the character's head in cars (the front end's too)
+    bool missions = false;  // carry on during missions too; off, the title has the radio and the headphones then
     bool keepEars = false;  // earbuds stay in, the car's radio stays off (the front end hooks the title for it)
 };
 
@@ -52,6 +53,7 @@ public:
     void tick(double now, bool ready);
     bool wearing() const { return wearing_; }  // headphones or earbuds
     bool held() const { return wearing_ && !inside_; }  // in play and outside: only the player takes them off
+    bool story() const { return story_; }  // on a mission that is left alone
     bool putOnNow();  // asked for by the player: the pair worn last. False: none known
     // The headphones have to play on although the player's vehicle has a radio: its engine isn't running yet, or the
     // player is on the way out. The front end hides the radio from the title meanwhile.
@@ -92,7 +94,7 @@ private:
     int engine_ = -1;
     unsigned faults_ = 0;
     int state_ = -1;
-    bool bridging_ = false;
+    bool bridging_ = false, story_ = false;
     bool wearing_ = false, wasUsing_ = false, wasSeated_ = false, wasRunning_ = false;
     uint64_t ped_[2] = {0, 0};
     uint64_t pair_ = 0;  // the headphones last worn

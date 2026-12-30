@@ -30,6 +30,7 @@ NoAnnoy is my own set of quality-of-life fixes, built for [PengVIn](https://radi
 **Radio**
 - Your station carries on between car and headphones.
 - Headphones stay on in cars and outdoors: only you take them off, in the items wheel. They go back on after a building or outfit change takes them off. To let the game take them off again, switch off **Game can't take headphones off** and **Put headphones back on**.
+- On missions the game decides about the radio and your headphones, so no music plays over the dialogue. **Also on missions** changes that.
 - Getting out of a vehicle without headphones puts them on.
 - Your last pair is remembered between sessions. **Put headphones on now** in the settings brings it back, even if it's gone from the inventory.
 

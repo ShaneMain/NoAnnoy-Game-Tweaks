@@ -43,7 +43,7 @@ constexpr const char* kLabels[][2] = {
     {"food_keep_focus", "Drains only in combat"},
     {"food_buffs", "Buffs always on"}, {"food_no_hunger", "No hunger"},
     {"radio_to_car", "Headphones to car"}, {"radio_to_earbuds", "Car to headphones"}, {"radio_stay_on", "Headphones stay on in cars"},
-    {"radio_put_back", "Put headphones back on"}, {"radio_on_exit", "Put them on when getting out"}, {"radio_keep_earbuds", "Headphones replace the car radio"},
+    {"radio_put_back", "Put headphones back on"}, {"radio_on_exit", "Put them on when getting out"}, {"radio_missions", "Also on missions"}, {"radio_keep_earbuds", "Headphones replace the car radio"},
     {"bret_enabled", "Bret buys it all"}, {"bret_no_wait", "No wait between photos"}, {"bret_full_price", "Full price at his counter"}, {"bret_small", "Small animals by photo"},
     {"bret_keep_unpaid", "Never lose an unpaid animal"}, {"bret_no_phone", "Photo button never opens the phone"}, {"bret_icons", "Camera icons"},
     {"raids_enabled", "No police"}, {"raids_notify", "Notify when a raid starts"},

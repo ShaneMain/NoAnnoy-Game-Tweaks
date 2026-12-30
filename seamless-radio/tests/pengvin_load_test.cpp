@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
     };
     host.memory.read = [](uintptr_t, uint8_t* out, size_t n) { ++reads; std::memset(out, 0xCC, n); return true; };
     host.memory.call_win64 = [](uintptr_t, const uint64_t*, size_t, uint64_t*, uint32_t*) { assert(!"no title calls on unknown code"); return false; };
-    assert(entry(&host, &cb) && cb.tick && bools == 7 && hooks == 1 && calls == 2 && *gate == 0);
+    assert(entry(&host, &cb) && cb.tick && bools == 8 && hooks == 1 && calls == 2 && *gate == 0);
     for (int f = 0; f < 90; ++f) cb.tick(cb.user, uint32_t(f), 1.0 / 30, f > 10);
     assert(reads == 1 && *gate == 0);  // the option is off: the hook never runs
     const uint64_t mine = 0x1234560;

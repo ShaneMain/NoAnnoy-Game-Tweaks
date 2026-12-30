@@ -227,8 +227,8 @@ void onTick(uintptr_t, uint32_t, double dt, bool ready) noexcept {
     }
     __atomic_store_n(&g_held, ready && s.holdOn && g_mod->held(), __ATOMIC_RELAXED);
     __atomic_store_n(&g_pair, uint32_t(g_mod->pair()), __ATOMIC_RELAXED);
-    __atomic_store_n(&g_earsPlay, uint64_t(s.keepEars || (s.stayOn && g_mod->onDemand())), __ATOMIC_RELAXED);
-    __atomic_store_n(&g_worn, uint64_t(s.stayOn || s.keepEars), __ATOMIC_RELAXED);
+    __atomic_store_n(&g_earsPlay, uint64_t((s.keepEars && !g_mod->story()) || (s.stayOn && g_mod->onDemand())), __ATOMIC_RELAXED);
+    __atomic_store_n(&g_worn, uint64_t((s.stayOn || s.keepEars) && !g_mod->story()), __ATOMIC_RELAXED);
     __atomic_store_n(&g_keep, uint64_t(ready && g_mod->wearing() && (s.keepEars || g_mod->bridging())), __ATOMIC_RELAXED);
 }
 
@@ -259,6 +259,7 @@ extern "C" bool mod_entry(const pengvin_host_api_t* host, pengvin_mod_callbacks_
     addBool("on_exit", "Put headphones on when getting out", "Getting out of a vehicle without headphones, your character puts the last pair on and the music carries on.", mod.set.onExit);
     const auto& c = host->config;
     c.register_button(c.ctx, utf8("put_on"), utf8("Put headphones on now"), utf8("The last pair your character wore, even if it is gone from the inventory. They go on outside, on foot."), onPutOn, 0);
+    addBool("missions", "Also on missions", "Off: on a mission the game decides about the radio and your headphones, so no music plays over the dialogue. They go back on afterwards.", mod.set.missions);
     addBool("keep_earbuds", "Keep earbuds in", "Your earbuds stay in and keep playing in cars, and the car's radio stays off.", mod.set.keepEars);
     g_earsPlay = uint64_t(mod.set.keepEars);
     g_worn = uint64_t(mod.set.stayOn || mod.set.keepEars);  // before the first tick: a save may load in a car
