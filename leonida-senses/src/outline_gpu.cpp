@@ -149,13 +149,53 @@ bool bind(const pengvin_pre_upscale_frame_t& f, VkCommandBuffer cmd) {
 float dot(const float* a, const float* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 
 // Pixel of a world point; false behind the camera.
-bool project(const View& v, const float* p, float w, float h, float& x, float& y) {
+bool project(const View& v, const float* p, float w, float h, float& x, float& y, float nearest) {
     const float r[3] = {p[0] - v.at[0], p[1] - v.at[1], p[2] - v.at[2]};
     const float d = -dot(r, v.axes[2]);
-    if (d < v.near * 2) return false;
+    if (d < nearest) return false;
     x = ((dot(r, v.axes[0]) * v.sx / d - v.jx) * .5f + .5f) * w;
     y = (.5f - (dot(r, v.axes[1]) * v.sy / d - v.jy) * .5f) * h;
     return true;
+}
+
+// The corners of a thing's box, and how far each is along the view.
+void corners(const View& v, const Thing& t, float (&q)[8][3], float (&deep)[8]) {
+    for (int c = 0; c < 8; ++c) {
+        const auto corner = [&](int a) { return c >> a & 1 ? t.hi[a] + t.grow[a] : t.lo[a] - t.grow[a]; };
+        for (int k = 0; k < 3; ++k) q[c][k] = t.at[k] + corner(0) * t.axes[0][k] + corner(1) * t.axes[1][k] + corner(2) * t.axes[2][k];
+        const float rel[3] = {q[c][0] - v.at[0], q[c][1] - v.at[1], q[c][2] - v.at[2]};
+        deep[c] = -dot(rel, v.axes[2]);
+    }
+}
+bool before(const View& v, const Thing& t) {  // all of its box is before the camera
+    float q[8][3], deep[8];
+    corners(v, t, q, deep);
+    for (const float d : deep)
+        if (d < v.near * 2) return false;
+    return true;
+}
+
+// The pixels a thing's box covers. A box that reaches behind the camera is cut off before the near plane: nothing nearer is in the picture.
+void area(const View& v, const Thing& t, float w, float h, float& l, float& top, float& r, float& b) {
+    float q[8][3], deep[8];
+    corners(v, t, q, deep);
+    const float cut = v.near * .5f;
+    const auto reach = [&](const float* at) {
+        float x, y;
+        if (!project(v, at, w, h, x, y, cut * .9f)) return;
+        l = std::fmin(l, x), r = std::fmax(r, x), top = std::fmin(top, y), b = std::fmax(b, y);
+    };
+    for (int c = 0; c < 8; ++c) {
+        if (deep[c] >= cut) reach(q[c]);
+        for (int a = 0; a < 3; ++a) {
+            const int o = c | 1 << a;
+            if (o == c || (deep[c] >= cut) == (deep[o] >= cut)) continue;
+            const float part = (cut - deep[c]) / (deep[o] - deep[c]);
+            float at[3];
+            for (int k = 0; k < 3; ++k) at[k] = q[c][k] + (q[o][k] - q[c][k]) * part;
+            reach(at);
+        }
+    }
 }
 
 void barrier(VkCommandBuffer cmd) {
@@ -202,20 +242,12 @@ bool draw(const pengvin_pre_upscale_frame_t& f, const View& v, const Thing* thin
         p.colour[3] = t.strength;
         if (t.flags & kDot) {
             const float radius = h * .0032f;
-            if (!project(v, t.at, w, h, p.lo[0], p.lo[1])) continue;
+            if (!project(v, t.at, w, h, p.lo[0], p.lo[1], v.near * 2)) continue;
             p.hi[3] = radius;
             l = p.lo[0] - radius * 2, r = p.lo[0] + radius * 2, top = p.lo[1] - radius * 2, b = p.lo[1] + radius * 2;
         } else {
-            bool whole = false;
-            for (int c = 0; c < 8; ++c) {
-                float q[3], x, y;
-                const auto corner = [&](int a) { return c >> a & 1 ? t.hi[a] + t.grow[a] : t.lo[a] - t.grow[a]; };
-                for (int k = 0; k < 3; ++k)
-                    q[k] = t.at[k] + corner(0) * t.axes[0][k] + corner(1) * t.axes[1][k] + corner(2) * t.axes[2][k];
-                if (!project(v, q, w, h, x, y)) { whole = true; break; }  // the camera is among its corners
-                l = std::fmin(l, x), r = std::fmax(r, x), top = std::fmin(top, y), b = std::fmax(b, y);
-            }
-            if (whole) l = top = 0, r = w, b = h;
+            area(v, t, w, h, l, top, r, b);
+            if (t.flags & kBody && !before(v, t)) l = top = 0, r = w, b = h;  // its parts may stick out of its box
             // (ndc * d, d, 1) to the camera's axes, to the world, to the thing's
             const float rel[3] = {v.at[0] - t.at[0], v.at[1] - t.at[1], v.at[2] - t.at[2]};
             for (int k = 0; k < 3; ++k) {
