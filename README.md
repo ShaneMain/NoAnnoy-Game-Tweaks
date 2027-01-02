@@ -4,7 +4,7 @@ NoAnnoy is my own set of quality-of-life fixes, built for [PengVIn](https://radi
 
 [NoAnnoy](noannoy) has all the parts in one mod.
 
-**Everything is configurable**, but it comes preconfigured with my own recommended setup. Turn any feature on or off, and change highlight colours, range and more, in **Pause → PengVIn → Mods → NoAnnoy**.
+**Everything is configurable**, but it comes preconfigured with my own recommended setup. Only the radio and headphone part is off, because it's experimental. Turn any feature on or off, and change highlight colours, range and more, in **Pause → PengVIn → Mods → NoAnnoy**.
 
 ![Two dropped guns outlined in red, bags of drugs in purple, cash in green and a necklace box in orange, on the road by a hot rod, with a light sweeping across them](noannoy/images/highlights.gif)
 
@@ -21,7 +21,7 @@ NoAnnoy is my own set of quality-of-life fixes, built for [PengVIn](https://radi
 | Part | What it does |
 | --- | --- |
 | [Leonida Senses](leonida-senses) | Highlights loot, and Focus without slow motion or a time limit |
-| [Seamless Radio](seamless-radio) | Music carries on between car and headphones |
+| [Seamless Radio](seamless-radio) | Experimental, off by default: music carries on between car and headphones |
 | [Well Fed](well-fed) | Food buffs always on, no hunger |
 | [Bret Buys It All](bret-buys-it-all) | Sell every animal to Bret by photo, at full price |
 | [No Raid Cops](no-raid-cops) | No police in gang hideout raids |

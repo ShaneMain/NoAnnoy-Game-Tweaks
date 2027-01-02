@@ -28,7 +28,7 @@ constexpr Heading kHeadings[] = {
     {"dots", "h_dots", "- - -  MINIMAP BLIPS  - - -", "Loot on the minimap."},
     {"full_speed", "h_focus", "- - -  FOCUS  - - -", "How Focus works outside fights."},
     {"food_buffs", "h_food", "- - -  FOOD  - - -", "Eating and drinking."},
-    {"radio_to_car", "h_radio", "- - -  RADIO  - - -", "One station for your car and your headphones."},
+    {"radio_to_car", "h_radio", "- - -  RADIO (EXPERIMENTAL)  - - -", "One station for your car and your headphones. Experimental, so all of it is off until you switch it on."},
     {"bret_enabled", "h_bret", "- - -  HUNTING  - - -", "Selling animals to Bret."},
     {"raids_enabled", "h_raids", "- - -  HIDEOUT RAIDS  - - -", "Police during gang hideout raids."},
 };

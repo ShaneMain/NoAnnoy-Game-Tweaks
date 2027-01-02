@@ -61,6 +61,9 @@ int main(int argc, char** argv) {
     host.memory.write = [](uintptr_t, const uint8_t*, size_t) { assert(!"no writes on unknown code"); return false; };
     host.memory.call_win64 = [](uintptr_t, const uint64_t*, size_t, uint64_t*, uint32_t*) { assert(!"no title calls on unknown code"); return false; };
     assert(entry(&host, &cb) && !keys.count("bret_enabled") && keys.size() == 48 && logs.find("needs a newer PengVIn") != std::string::npos);  // the rest still works
+    int radio = 0;
+    for (const auto& [k, v] : defaults) if (!k.rfind("radio_", 0)) ++radio, assert(!v);  // experimental: off as installed
+    assert(radio == 8);
     keys.clear(), labels.clear(), hooks.clear(), defaults.clear(), logs.clear(), headings = 0;
     host.size = sizeof host;
     static std::set<uint64_t> watched;

@@ -155,13 +155,24 @@ void getOut(Radio& r, bool engineFirst = false) {
     w.usingCar = false; run(r, .3);
     run(r, 1);
 }
+struct Switched : Radio {  // everything that is off until asked for, but for the last two
+    explicit Switched(const Host& h) : Radio(h) { set.holdOn = set.putBack = set.onExit = set.toCar = set.toEars = set.stayOn = true; }
+};
 }  // namespace
 
 int main() {
     setup();
+    {   // as installed: the game does as it does without the mod
+        reset();
+        Radio r(host());
+        run(r, 40); getIn(r); on(CAR) = 1; run(r, 3); w.wearing = false; getOut(r); run(r, 20);
+        w.wearing = true, on(EARS) = 1; run(r, 40);
+        w.inside = true; run(r, 1); w.wearing = false, on(EARS) = 0; run(r, 2); w.inside = false; run(r, 30);
+        assert(!w.puts && !w.tunes[CAR] && !w.tunes[EARS] && !w.ons[CAR] && !w.ons[EARS] && !w.offs && !r.bridging() && !r.onDemand());
+    }
     for (bool routed : {false, true}) {  // there and back, whichever way the title wants its radios told
         reset(); w.routed = routed;
-        Radio r(host());
+        Switched r(host());
         run(r, 1);
         w.usingCar = true; run(r, .1);
         assert(tuned(CAR) == 0 && !on(CAR));  // tuned at the door, silent until seated
@@ -176,7 +187,7 @@ int main() {
     }
     {   // nothing playing: nothing switched on, either way
         reset(); on(EARS) = 0;
-        Radio r(host());
+        Switched r(host());
         run(r, 3); getIn(r); run(r, 2);
         assert(!on(CAR) && w.tunes[CAR] == 0);
         getOut(r); run(r, 2);
@@ -184,13 +195,13 @@ int main() {
     }
     {   // switched off in the car: stays off outside
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); run(r, 2); on(CAR) = 0; run(r, 3); getOut(r);
         assert(!on(EARS));
     }
     {   // no earbuds owned; a bicycle; both directions off
         reset(); w.wearing = false; on(EARS) = 0;
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); on(CAR) = 1; run(r, 1); getOut(r); run(r, 20);
         assert(w.tunes[EARS] == 0 && w.ons[EARS] == 0);
         w.wearing = true; run(r, 2); assert(w.tunes[EARS] == 0);  // put on much later: not our business
@@ -203,7 +214,7 @@ int main() {
     }
     {   // the story's radio, cutscenes and loading: hands off, and nothing remembered across them
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 1); w.cutscene = true; getIn(r); run(r, 2);
         assert(!w.tunes[CAR] && !w.ons[CAR]);
         reset(); run(r, 1); run(r, 1, false); getIn(r);
@@ -212,7 +223,7 @@ int main() {
     }
     {   // the title switches the car's radio off just after getting in: on again
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); run(r, .7);
         assert(on(CAR)); on(CAR) = 0; run(r, 1);
         assert(on(CAR));
@@ -221,7 +232,7 @@ int main() {
     }
     for (int how = 0; how < 6; ++how) {  // On Demand stays on the earbuds, whatever the car does when it starts
         reset(); tune(EARS, 2); w.engine = false;
-        Radio r(host());
+        Switched r(host());
         run(r, 1); w.usingCar = true; run(r, .8); w.seated = true; run(r, 5);
         assert(r.bridging() && on(EARS) && !on(CAR) && !w.tunes[CAR]);
         w.engine = true;
@@ -248,7 +259,7 @@ int main() {
     }
     for (int how = 0; how < 5; ++how) {  // a taxi ride, skipped by a fade or a cutscene: the headphones pick it up again
         reset(); w.driven = how != 2;  // 2: the player's own car
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); run(r, 5);
         assert(on(CAR) && tuned(CAR) == 0);
         if (how == 3) on(CAR) = 0, run(r, 5);  // switched off during the ride: stays off
@@ -265,7 +276,7 @@ int main() {
     }
     for (int how = 0; how < 8; ++how) {  // headphones taken off: by a building, a load or a cutscene they go back on outside, by the player not
         reset();
-        Radio r(host());
+        Switched r(host());
         r.set.putBack = how != 6;
         if (how == 7) w.wearing = false;
         run(r, how == 1 ? 5 : 60);
@@ -284,7 +295,7 @@ int main() {
     }
     for (int how = 0; how < 3; ++how) {  // a change of clothes outdoors, or lost in a vehicle: back on, on foot; off again at once: the player
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 60);
         if (how) w.usingCar = w.seated = true, run(r, 10);
         w.clothes = how != 1; w.wearing = false; run(r, 10);
@@ -297,7 +308,7 @@ int main() {
     }
     for (int how = 0; how < 4; ++how) {  // taken off by the game with music on: back on, and the music goes on. Not if the player did it, nor much later, nor if it was off
         reset(); on(EARS) = how != 3; tune(EARS, 1);
-        Radio r(host());
+        Switched r(host());
         w.inside = how == 2; run(r, 60);
         w.clothes = true; w.player = how == 1; w.wearing = false; on(EARS) = 0; run(r, how == 2 ? 70 : 10);
         w.inside = false; run(r, 10);
@@ -305,7 +316,7 @@ int main() {
     }
     {   // a script takes them off time and again: always back on, later each time after the second; the player's word still counts
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 60); w.script = true;
         for (int i = 1; i <= 5; ++i) {
             w.wearing = false; run(r, 5); assert(w.puts == (i < 3 ? i : i - 1));
@@ -315,7 +326,7 @@ int main() {
     }
     {   // a script asks for them: refused outside in play, but not for the player, and not to one that never stops asking
         reset();
-        Radio r(host());
+        Switched r(host());
         assert(!r.held()); run(r, 60); assert(r.held());
         w.inside = true; run(r, 2); assert(!r.held()); w.inside = false; run(r, 2); assert(r.held());
         w.cutscene = true; run(r, 1); assert(!r.held());
@@ -328,7 +339,7 @@ int main() {
     }
     for (const bool inside : {false, true}) {  // taken off in the items wheel: off for good, wherever that was
         reset();
-        Radio r(host());
+        Switched r(host());
         w.inside = inside; run(r, 60);
         w.clothes = w.player = true; w.wearing = false; run(r, 10);
         w.player = w.inside = false; run(r, 60);
@@ -338,7 +349,7 @@ int main() {
         reset(); w.wearing = false;
         kept = {how == 5 ? 0 : kPair, how < 3, 0};
         w.inside = how == 1;
-        Radio r(host());
+        Switched r(host());
         r.set.putBack = how != 2;
         run(r, 60);
         assert(w.puts == (how == 0) && w.wearing == (how == 0) && !w.sets);
@@ -350,7 +361,7 @@ int main() {
     for (int how = 0; how < 5; ++how) {  // out of a car without them: on at once, and the car's music carries on
         reset(); w.wearing = false; on(EARS) = 0; w.usingCar = w.seated = true; on(CAR) = 1; tune(CAR, 1);
         kept = {how == 1 ? 0 : kPair, false, 0};  // the player had taken them off
-        Radio r(host());
+        Switched r(host());
         r.set.onExit = how != 2; r.set.putBack = false;
         run(r, 60); assert(!w.puts);
         if (how == 3) on(CAR) = 0, run(r, 5);
@@ -364,13 +375,13 @@ int main() {
     }
     {   // refused by the title: given up, but not forgotten
         reset(); w.wearing = false; w.refuses = true; kept = {kPair, true, 0};
-        Radio r(host());
+        Switched r(host());
         run(r, 60); assert(w.puts == 3 && kept.on && !kept.writes);
         w.refuses = false; assert(r.putOnNow()); run(r, 2); assert(w.wearing);
     }
     {   // never both: the car's radio on before its engine counts as ready, and earbuds the title forgot are switched off
         reset(); w.engine = false;
-        Radio r(host());
+        Switched r(host());
         run(r, 1); w.usingCar = w.seated = true; run(r, 1); assert(r.bridging());
         on(CAR) = 1; run(r, .1); assert(!r.bridging());
         w.engine = true; run(r, 4); assert(on(CAR) && !on(EARS) && tuned(CAR) == 0);
@@ -387,7 +398,7 @@ int main() {
     }
     {   // On Demand from door to door: on the earbuds all along, and left off when switched off
         reset(); tune(EARS, 2);
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); run(r, 10);
         assert(on(EARS) && !on(CAR));
         const int ons = w.ons[EARS];
@@ -397,7 +408,7 @@ int main() {
     }
     for (int how = 0; how < 3; ++how) {  // On Demand on the earbuds, and the player chooses in the seconds after the engine start
         reset(); tune(EARS, 2); w.engine = false;
-        Radio r(host());
+        Switched r(host());
         run(r, 1); w.usingCar = true; run(r, .8); w.seated = true; run(r, 2);
         w.engine = true; tune(CAR, 0); on(CAR) = 1; on(EARS) = 0; run(r, 2.5);
         assert(on(EARS) && !on(CAR));  // the title's handover: undone
@@ -410,26 +421,26 @@ int main() {
     }
     {   // another station on a bike: On Demand doesn't come back at the end of the ride
         reset(); tune(EARS, 2); w.carRadio = false;
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); run(r, 10); tune(EARS, 0); run(r, 1); getOut(r);
         assert(on(EARS) && tuned(EARS) == 0);
     }
     {   // a door opened and left again is no ride
         reset(); w.wearing = false; kept = {kPair, false, 0};
-        Radio r(host());
+        Switched r(host());
         run(r, 60); w.usingCar = true; run(r, 1); w.usingCar = false; run(r, 10);
         assert(!w.puts);
     }
     {   // gone three times right after coming back in a cutscene is an answer too
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 60);
         for (int i = 0; i < 3; ++i) w.cutscene = true, run(r, 2), w.wearing = false, w.cutscene = false, run(r, 10);
         assert(w.puts == 2 && !w.wearing);
     }
     {   // no silence on the way in: the headphones play on until the engine runs, however long that takes
         reset(); w.engine = false;
-        Radio r(host());
+        Switched r(host());
         run(r, 1); assert(!r.bridging());
         w.usingCar = true; run(r, .8); assert(r.bridging() && tuned(CAR) == 0);
         w.seated = true; run(r, 30); assert(r.bridging() && !on(CAR) && on(EARS));
@@ -443,7 +454,7 @@ int main() {
     }
     {   // a car that won't take it is left alone after a while
         reset(); w.stuck = true;
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); run(r, 20);
         const int tunes = w.tunes[CAR];
         assert(tunes > 5 && tunes < 80);
@@ -451,7 +462,7 @@ int main() {
     }
     {   // earbuds stay in: the car's own radio is kept off
         reset(); w.carRadio = false; on(CAR) = 1;
-        Radio r(host());
+        Switched r(host());
         r.set.keepEars = true;
         run(r, 1); getIn(r); run(r, 1);
         assert(w.offs == 1 && !on(CAR) && on(EARS) && tuned(EARS) == 0);
@@ -459,7 +470,7 @@ int main() {
     for (bool also : {false, true}) {  // a mission takes the headphones off in a building: no music over the dialogue
         reset();
         uint8_t& mission = img[0x9E40E38];
-        Radio r(host());
+        Switched r(host());
         r.set.missions = also;
         run(r, 40); assert(r.held());
         mission = 1; run(r, 1); assert(r.held() == also && r.story() == !also && on(EARS));  // what plays is the game's business
@@ -471,7 +482,7 @@ int main() {
     }
     {   // on a mission the car's station isn't carried out of the car
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 1); getIn(r); run(r, 3); assert(on(CAR));
         img[0x9E40E38] = 1; getOut(r); run(r, 5);
         assert(!on(EARS) && w.tunes[EARS] == 0);
@@ -479,13 +490,13 @@ int main() {
     }
     {   // taken off by the player on a mission: they stay off
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 40); img[0x9E40E38] = 1; run(r, 5); w.wearing = false, w.player = true, on(EARS) = 0; run(r, 2); w.player = false; run(r, 60);
         img[0x9E40E38] = 0; run(r, 30); assert(!w.puts && !kept.on);
     }
     {   // off a mission, but someone is talking: after that
         reset();
-        Radio r(host());
+        Switched r(host());
         run(r, 40); w.inside = true; run(r, 1); w.wearing = false, on(EARS) = 0; run(r, 1); w.inside = false, w.talking = true; run(r, 20); assert(!w.puts && !on(EARS));
         w.talking = false; run(r, 5); assert(w.puts == 1 && on(EARS));
     }

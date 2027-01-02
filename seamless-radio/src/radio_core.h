@@ -36,12 +36,12 @@ private:
     int count_ = 0;
 };
 
-struct Settings {
-    bool holdOn = true;     // scripts can't take the headphones off in play
-    bool putBack = true;    // headphones lost to a building, a loaded save or a cutscene are put back on
-    bool onExit = true;     // getting out of a vehicle without headphones puts the last pair on, whoever took them off
-    bool toCar = true, toEars = true;
-    bool stayOn = true;     // headphones stay on the character's head in cars (the front end's too)
+struct Settings {  // experimental: all off until the player switches them on
+    bool holdOn = false;    // scripts can't take the headphones off in play
+    bool putBack = false;   // headphones lost to a building, a loaded save or a cutscene are put back on
+    bool onExit = false;    // getting out of a vehicle without headphones puts the last pair on, whoever took them off
+    bool toCar = false, toEars = false;
+    bool stayOn = false;    // headphones stay on the character's head in cars (the front end's too)
     bool missions = false;  // carry on during missions too; off, the title has the radio and the headphones then
     bool keepEars = false;  // earbuds stay in, the car's radio stays off (the front end hooks the title for it)
 };

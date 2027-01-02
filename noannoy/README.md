@@ -2,7 +2,7 @@
 
 NoAnnoy is my own set of quality-of-life fixes, built for [PengVIn](https://radicle.network/nodes/oak.radicle.garden/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b). It isn't a port of another mod, though some parts build on other mods and expand them. I don't plan to port it to other forks, but anyone is welcome to.
 
-**Everything is configurable**, but it comes preconfigured with my own recommended setup. Change any of it, or switch parts off, in **Pause → PengVIn → Mods → NoAnnoy**.
+**Everything is configurable**, but it comes preconfigured with my own recommended setup. Only the radio and headphone part is off, because it's experimental. Change any of it, or switch parts off, in **Pause → PengVIn → Mods → NoAnnoy**.
 
 ![Two dropped guns outlined in red, bags of drugs in purple, cash in green and a necklace box in orange, on the road by a hot rod, with a light sweeping across them](images/highlights.gif)
 
@@ -27,9 +27,12 @@ NoAnnoy is my own set of quality-of-life fixes, built for [PengVIn](https://radi
 - Hold L3 + R3 to use it, let go to stop.
 - It only drains in combat.
 
-**Radio**
+**Radio (experimental)**
+
+All of this is off until you switch it on in the settings:
+
 - Your station carries on between car and headphones.
-- Headphones stay on in cars and outdoors: only you take them off, in the items wheel. They go back on after a building or outfit change takes them off. To let the game take them off again, switch off **Game can't take headphones off** and **Put headphones back on**.
+- Headphones stay on in cars and outdoors: only you take them off, in the items wheel. They go back on after a building or outfit change takes them off.
 - On missions the game decides about the radio and your headphones, so no music plays over the dialogue. **Also on missions** changes that.
 - Getting out of a vehicle without headphones puts them on.
 - Your last pair is remembered between sessions. **Put headphones on now** in the settings brings it back, even if it's gone from the inventory.
