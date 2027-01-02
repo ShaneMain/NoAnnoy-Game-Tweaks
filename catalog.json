@@ -6,14 +6,14 @@
       "id": "noannoy",
       "added": "2026-12-27T22:17:45Z",
       "name": "NoAnnoy",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "ShaneMain",
-      "updated": "2027-01-01T22:34:01Z",
+      "updated": "2027-01-02T02:08:14Z",
       "category": "Gameplay",
       "summary": "Small annoyances gone, in one mod: loot highlights, a better Focus, one radio for car and headphones, no hunger, no waiting on Bret, no police in hideout raids.",
-      "description": "Nearby loot, animal carcasses, doors and usable things are outlined without Focus, coloured by kind. Focus runs at full speed with no time limit outside fights, slows time while you aim or drive, lets you sprint, keeps the screen's colours and drains only in combat. Your station, On Demand included, carries on between your car and your headphones, and only you take your headphones off: outside missions the title can't outdoors, and they go back on after a building or an outfit change. Food and drink buffs stay on, nobody gets hungry, Bret buys every animal you photograph without a wait and pays in full at his counter, and gang hideout raids bring no police. Every part has its own switch.",
+      "description": "Nearby loot, animal carcasses, doors and usable things are outlined without Focus, coloured by kind. Focus runs at full speed with no time limit outside fights, slows time while you aim or drive, lets you sprint, keeps the screen's colours and drains only in combat. Experimental and off by default: your station, On Demand included, carries on between your car and your headphones, and your headphones stay on. Food and drink buffs stay on, nobody gets hungry, Bret buys every animal you photograph without a wait and pays in full at his counter, and gang hideout raids bring no police. Every part has its own switch.",
       "library": "libnoannoy.so",
-      "source": "https://github.com/ShaneMain/NoAnnoy-Game-Tweaks/tree/a5e1677eb63e9aae3109fdead77c0133239c8202/noannoy",
+      "source": "https://github.com/ShaneMain/NoAnnoy-Game-Tweaks/tree/faae83edb165c6b926ceb22333ed8a06ea56ddb2/noannoy",
       "cxx": true,
       "requires": [],
       "hotkeys": "Hold L3 + R3 for Focus (can be switched off). An extra Hold for Focus key can be set; none by default.",
@@ -21,10 +21,10 @@
       "upstream": "https://github.com/ShaneMain/NoAnnoy-Game-Tweaks/tree/main/noannoy",
       "prebuilt": {
         "repo": "ShaneMain/NoAnnoy-Game-Tweaks",
-        "tag": "noannoy-v1.1.1",
-        "asset": "noannoy-1.1.1-linux-x86_64.tar.gz",
-        "sha256": "8265d392d0216ec72cf202d6ba2028cd218408a23547b1521034f52951cc8c7f",
-        "size": 228224
+        "tag": "noannoy-v1.1.2",
+        "asset": "noannoy-1.1.2-linux-x86_64.tar.gz",
+        "sha256": "0fbfc2505e4720e4a9888b02b69f91e6363d4280ef116644da0d6e3fc18f5fca",
+        "size": 228326
       }
     }
   ]
