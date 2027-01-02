@@ -2,6 +2,8 @@
 
 NoAnnoy is my own set of quality-of-life fixes, built for [PengVIn](https://radicle.network/nodes/oak.radicle.garden/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b). It isn't a port of another mod, though some parts build on other mods and expand them. I don't plan to port it to other forks, but anyone is welcome to.
 
+*Rockstar: if you're looking for a Director of Game Design, I'd consider it. You could use the help.*
+
 **Everything is configurable**, but it comes preconfigured with my own recommended setup. Only the radio and headphone part is off, because it's experimental. Change any of it, or switch parts off, in **Pause → PengVIn → Mods → NoAnnoy**.
 
 ![Two dropped guns outlined in red, bags of drugs in purple, cash in green and a necklace box in orange, on the road by a hot rod, with a light sweeping across them](images/highlights.gif)
