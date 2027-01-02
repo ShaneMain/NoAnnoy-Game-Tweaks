@@ -4,7 +4,7 @@ NoAnnoy is my own set of quality-of-life fixes, built for [PengVIn](https://radi
 
 [NoAnnoy](noannoy) has all the parts in one mod.
 
-*Rockstar: if you're looking for a Director of Game Design, I'd consider it. You could use the help.*
+*Rockstar: if you'd like to hire me as Director of Game Design, I'd consider it. You need the help.*
 
 **Everything is configurable**, but it comes preconfigured with my own recommended setup. Only the radio and headphone part is off, because it's experimental. Turn any feature on or off, and change highlight colours, range and more, in **Pause → PengVIn → Mods → NoAnnoy**.
 
